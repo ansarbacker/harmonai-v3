@@ -1,0 +1,17 @@
+{
+  "name": "HarmonAI — Be there for the people who matter",
+  "short_name": "HarmonAI",
+  "description": "The two-minute daily companion that defends your personal time, nurtures your closest relationships, and keeps you well.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2E1065",
+  "theme_color": "#7C3AED",
+  "categories": ["lifestyle", "health", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

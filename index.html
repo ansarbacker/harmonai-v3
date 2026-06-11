@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>HarmonAI — Be there for the people who matter</title>
+<meta name="description" content="The digital companion that defends your personal time, nurtures your closest relationships, and keeps you well. Two minutes a day.">
+<meta name="theme-color" content="#7C3AED">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HarmonAI">
+<style>
+:root{
+  --brand:#7C3AED; --brand2:#A78BFA; --brand-dark:#5B21B6;
+  --bg:#F7F5FF; --card:#FFFFFF; --ink:#1E1B2E; --ink2:#6B6585;
+  --ok:#10B981; --warn:#F59E0B; --bad:#EF4444;
+  --radius:18px; --shadow:0 4px 24px rgba(124,58,237,.10);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+#app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;position:relative}
+.screen{flex:1;padding:20px 18px 96px;display:none;animation:fadein .25s ease}
+.screen.active{display:block}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:1.45rem;font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.05rem;font-weight:700;margin-bottom:10px}
+.eyebrow{font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--brand);margin-bottom:2px}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+.muted{color:var(--ink2);font-size:.85rem}
+.small{font-size:.78rem}
+button{font-family:inherit;border:none;cursor:pointer;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,var(--brand),var(--brand-dark));color:#fff;border-radius:14px;padding:13px 18px;font-size:.95rem;width:100%;transition:transform .1s}
+.btn:active{transform:scale(.97)}
+.btn.secondary{background:#EFEAFF;color:var(--brand-dark)}
+.btn.ghost{background:transparent;color:var(--brand-dark);box-shadow:inset 0 0 0 1.5px #DDD3FA}
+.btn.sm{width:auto;padding:9px 14px;font-size:.83rem;border-radius:11px}
+.btn.ok{background:var(--ok)}
+.row{display:flex;gap:10px;align-items:center}
+.row.between{justify-content:space-between}
+.grow{flex:1}
+label{display:block;font-size:.75rem;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:12px 13px;border:1.5px solid #E5DFF7;border-radius:12px;font-size:.95rem;font-family:inherit;background:#FCFBFF;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand)}
+/* nav */
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-top:1px solid #EFEAFB;display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:50}
+nav .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0;border-radius:12px;background:none;color:var(--ink2);font-size:.62rem;font-weight:600}
+nav .tab .ico{font-size:1.25rem;line-height:1}
+nav .tab.active{color:var(--brand)}
+/* score ring */
+.ring-wrap{display:flex;align-items:center;gap:16px}
+.ring{position:relative;width:92px;height:92px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:1.5rem}
+.ring .val span{font-size:.6rem;font-weight:600;color:var(--ink2)}
+/* nudge card */
+.nudge{background:linear-gradient(135deg,#7C3AED,#9333EA);color:#fff;border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:0 8px 28px rgba(124,58,237,.35)}
+.nudge .who{font-size:1.2rem;font-weight:800;margin:4px 0 2px}
+.nudge .why{font-size:.85rem;opacity:.92;margin-bottom:13px}
+.nudge .row button{flex:1;background:rgba(255,255,255,.18);color:#fff;border-radius:12px;padding:11px;font-size:.88rem;backdrop-filter:blur(4px)}
+.nudge .row button.main{background:#fff;color:var(--brand-dark)}
+/* people */
+.person{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #F3EFFC}
+.person:last-child{border:none}
+.avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#EDE7FD,#DCD2F8);display:flex;align-items:center;justify-content:center;font-size:1.35rem;flex:none}
+.person .name{font-weight:700;font-size:.97rem}
+.person .meta{font-size:.76rem;color:var(--ink2)}
+.pill{font-size:.66rem;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.pill.due{background:#FEF3C7;color:#92400E}
+.pill.over{background:#FEE2E2;color:#991B1B}
+.pill.good{background:#D1FAE5;color:#065F46}
+.icon-btn{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.05rem;background:#F2EDFE;color:var(--brand-dark);flex:none}
+.icon-btn.wa{background:#DCFCE7}
+/* checklist */
+.check-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #F3EFFC}
+.check-item:last-child{border:none}
+.check-item .q{flex:1;font-size:.88rem}
+.yn{display:flex;gap:6px}
+.yn button{width:38px;height:38px;border-radius:11px;background:#F2EDFE;font-size:1rem;color:var(--ink2)}
+.yn button.sel-y{background:var(--ok);color:#fff}
+.yn button.sel-n{background:#FECACA;color:#991B1B}
+/* goals */
+.goal{display:flex;align-items:center;gap:10px;padding:9px 0}
+.goal input[type=checkbox]{width:22px;height:22px;accent-color:var(--brand);flex:none}
+.goal input[type=text]{border:none;background:none;padding:6px 2px;font-size:.92rem;border-bottom:1.5px dashed #E5DFF7;border-radius:0}
+.goal input[type=text]:focus{border-bottom-color:var(--brand)}
+.goal.done input[type=text]{text-decoration:line-through;color:var(--ink2)}
+/* quick actions */
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qa{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:14px;text-align:left}
+.qa .qi{font-size:1.4rem}
+.qa .qt{font-weight:700;font-size:.85rem;margin-top:6px}
+.qa .qs{font-size:.7rem;color:var(--ink2)}
+/* water */
+.water-row{display:flex;gap:6px;margin:10px 0}
+.glass{width:30px;height:38px;border-radius:7px 7px 10px 10px;background:#EDE9FB;display:flex;align-items:flex-end;justify-content:center;font-size:.95rem;transition:background .2s}
+.glass.full{background:linear-gradient(180deg,#93C5FD,#3B82F6)}
+/* money */
+.budget-bar{height:12px;border-radius:99px;background:#EFEAFB;overflow:hidden;margin:8px 0 4px}
+.budget-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--ok),#34D399);transition:width .4s}
+.budget-bar i.warn{background:linear-gradient(90deg,#F59E0B,#FBBF24)}
+.budget-bar i.bad{background:linear-gradient(90deg,#EF4444,#F87171)}
+.catgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+.cat{border-radius:13px;background:#F6F3FE;padding:9px 4px;text-align:center;font-size:.62rem;font-weight:600;color:var(--ink2);border:1.5px solid transparent}
+.cat .ci{font-size:1.15rem;display:block}
+.cat.sel{border-color:var(--brand);background:#EFE8FF;color:var(--brand-dark)}
+.exp-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #F3EFFC;font-size:.86rem}
+.exp-row:last-child{border:none}
+/* score page */
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:13px 8px;text-align:center}
+.stat .v{font-size:1.25rem;font-weight:800}
+.stat .l{font-size:.62rem;font-weight:700;letter-spacing:.07em;color:var(--ink2);text-transform:uppercase}
+.bk{margin:9px 0}
+.bk .row{justify-content:space-between;font-size:.84rem;margin-bottom:4px}
+.bkbar{height:8px;border-radius:99px;background:#EFEAFB;overflow:hidden}
+.bkbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--brand),var(--brand2))}
+.hist{display:flex;align-items:flex-end;gap:4px;height:74px;margin-top:10px}
+.hist .b{flex:1;background:linear-gradient(180deg,var(--brand2),var(--brand));border-radius:5px 5px 0 0;min-height:3px;position:relative}
+.hist .b span{position:absolute;bottom:-16px;left:0;right:0;text-align:center;font-size:.55rem;color:var(--ink2)}
+.moment{padding:10px 0;border-bottom:1px solid #F3EFFC;font-size:.86rem}
+.moment .d{font-size:.68rem;color:var(--ink2);font-weight:700}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(30,27,46,.45);z-index:90;display:none;align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+.sheet{background:#fff;width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));max-height:88dvh;overflow:auto;animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet h2{display:flex;justify-content:space-between;align-items:center}
+.x{background:#F2EDFE;width:32px;height:32px;border-radius:50%;font-size:.95rem;color:var(--ink2)}
+/* onboarding */
+#onboard{position:fixed;inset:0;background:linear-gradient(160deg,#2E1065 0%,#5B21B6 55%,#7C3AED 100%);z-index:100;display:none;overflow:auto}
+#onboard.open{display:block}
+.ob-inner{max-width:480px;margin:0 auto;padding:48px 26px 40px;color:#fff;min-height:100dvh;display:flex;flex-direction:column}
+.ob-inner .logo{font-size:2.6rem}
+.ob-inner h1{font-size:1.9rem;line-height:1.2;margin:14px 0 8px}
+.ob-inner h1 em{font-style:normal;color:#DDD0FF}
+.ob-inner p{opacity:.85;font-size:.95rem}
+.ob-card{background:rgba(255,255,255,.97);border-radius:22px;padding:20px 18px;margin-top:26px;color:var(--ink)}
+.steps{display:flex;gap:6px;margin-top:18px}
+.steps i{height:4px;border-radius:99px;background:rgba(255,255,255,.3);flex:1}
+.steps i.on{background:#fff}
+.ob-person{display:flex;gap:8px;align-items:center;background:#F6F3FE;border-radius:12px;padding:9px 12px;margin-top:8px;font-size:.86rem}
+.toast{position:fixed;bottom:104px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:99px;font-size:.85rem;z-index:200;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90%;text-align:center}
+.toast.show{opacity:1}
+.banner{background:#FFF7E6;border:1.5px solid #FDE68A;border-radius:14px;padding:11px 13px;font-size:.8rem;color:#92400E;margin-bottom:14px}
+.plus-badge{background:linear-gradient(135deg,#F59E0B,#F97316);color:#fff;font-size:.6rem;font-weight:800;padding:2px 8px;border-radius:99px;letter-spacing:.05em}
+.feature{display:flex;gap:10px;padding:8px 0;font-size:.86rem;align-items:flex-start}
+.feature .fi{font-size:1.05rem}
+header.apph{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
+.divider{height:1px;background:#EFEAFB;margin:14px 0}
+.empty{text-align:center;padding:26px 10px;color:var(--ink2);font-size:.86rem}
+.empty .ei{font-size:2rem;display:block;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ TODAY ============ -->
+  <section class="screen" id="scr-today">
+    <header class="apph">
+      <div>
+        <div class="eyebrow" id="t-date"></div>
+        <h1 id="t-greet">Good day ✨</h1>
+      </div>
+      <div class="ring" id="t-ring"></div>
+    </header>
+
+    <div id="t-nudge"></div>
+
+    <div class="card">
+      <div class="row between">
+        <h2>🎯 Today's top 3</h2>
+        <span class="muted small" id="t-goalcount"></span>
+      </div>
+      <div id="t-goals"></div>
+    </div>
+
+    <div class="card">
+      <div class="row between">
+        <h2>✅ Presence check-in</h2>
+        <span class="muted small" id="t-checkcount"></span>
+      </div>
+      <p class="muted small" style="margin-bottom:6px">Answer honestly — it takes 30 seconds and builds your score.</p>
+      <div id="t-checklist"></div>
+    </div>
+
+    <h2 style="margin:4px 0 10px">⚡ Quick actions</h2>
+    <div class="qgrid">
+      <button class="qa" onclick="openMoment()"><span class="qi">📸</span><div class="qt">Family moment</div><div class="qs" id="qa-moments">Capture one memory</div></button>
+      <button class="qa" onclick="addWater();"><span class="qi">💧</span><div class="qt">Log water</div><div class="qs" id="qa-water">0/8 today</div></button>
+      <button class="qa" onclick="openExpense()"><span class="qi">💳</span><div class="qt">Log expense</div><div class="qs" id="qa-exp">Keep it honest</div></button>
+      <button class="qa" onclick="show('score')"><span class="qi">📊</span><div class="qt">My score</div><div class="qs" id="qa-score">—</div></button>
+    </div>
+  </section>
+
+  <!-- ============ PEOPLE ============ -->
+  <section class="screen" id="scr-people">
+    <header class="apph">
+      <div>
+        <div class="eyebrow">Your inner circle</div>
+        <h1>People</h1>
+      </div>
+      <button class="btn sm" onclick="openPerson()">+ Add</button>
+    </header>
+    <div id="p-birthday"></div>
+    <div class="card" id="p-list"></div>
+    <p class="muted small" style="padding:0 4px">💡 Tap <b>WhatsApp</b> for a ready-to-send message, or <b>✓</b> when you've connected — your streak grows with every real contact.</p>
+  </section>
+
+  <!-- ============ HEALTH ============ -->
+  <section class="screen" id="scr-health">
+    <header class="apph">
+      <div>
+        <div class="eyebrow">Your wellbeing</div>
+        <h1>Health</h1>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="row between"><h2>💧 Hydration</h2><span class="muted small" id="h-wcount">0 / 8</span></div>
+      <div class="water-row" id="h-glasses"></div>
+      <button class="btn secondary" onclick="addWater()">+ Add a glass</button>
+    </div>
+
+    <div class="card">
+      <h2>🏃 Movement break</h2>
+      <p class="muted small">Step away from the screen for 5 minutes. Your body and your focus will thank you.</p>
+      <div style="text-align:center;font-size:2rem;font-weight:800;margin:10px 0" id="h-timer">5:00</div>
+      <button class="btn" id="h-timerbtn" onclick="toggleTimer()">Start 5-minute break</button>
+      <p class="muted small" style="margin-top:8px;text-align:center" id="h-breaks">0 breaks today</p>
+    </div>
+
+    <div class="card">
+      <h2>👁️ Eye relief — 20·20·20</h2>
+      <p class="muted small">Every 20 minutes, look at something 20 feet away for 20 seconds.</p>
+      <button class="btn ghost" style="margin-top:10px" onclick="eyeDone()">I just did it ✓ <span id="h-eyes"></span></button>
+    </div>
+
+    <div class="card">
+      <h2>🌙 Tonight's wind-down</h2>
+      <p class="muted small">Phone outside the bedroom. Your morning self decides your day — protect it.</p>
+    </div>
+  </section>
+
+  <!-- ============ MONEY ============ -->
+  <section class="screen" id="scr-money">
+    <header class="apph">
+      <div>
+        <div class="eyebrow">Financial peace of mind</div>
+        <h1>Money</h1>
+      </div>
+      <button class="btn sm secondary" onclick="openBudget()">⚙️ Budget</button>
+    </header>
+    <div id="m-summary"></div>
+    <div class="card">
+      <h2>＋ Quick log</h2>
+      <div class="row">
+        <input type="number" id="m-amount" placeholder="0.00" inputmode="decimal" style="font-size:1.2rem;font-weight:700">
+        <span style="font-weight:700;color:var(--ink2)" id="m-cur">AED</span>
+      </div>
+      <div class="catgrid" id="m-cats"></div>
+      <input type="text" id="m-note" placeholder="Note (optional) — e.g. lunch, fuel…">
+      <button class="btn" style="margin-top:10px" onclick="addExpense()">Add expense →</button>
+    </div>
+    <div class="card">
+      <div class="row between"><h2>This week</h2><b id="m-weektotal"></b></div>
+      <div id="m-list"></div>
+    </div>
+  </section>
+
+  <!-- ============ SCORE ============ -->
+  <section class="screen" id="scr-score">
+    <header class="apph">
+      <div>
+        <div class="eyebrow">Your presence</div>
+        <h1>Score</h1>
+      </div>
+      <span class="muted small" id="s-date"></span>
+    </header>
+
+    <div class="card" style="text-align:center">
+      <div class="ring" id="s-ring" style="margin:0 auto;width:130px;height:130px"></div>
+      <p class="muted" id="s-verdict" style="margin-top:8px"></p>
+    </div>
+
+    <div class="statgrid">
+      <div class="stat"><div class="v" id="s-avg7">—</div><div class="l">7-day avg</div></div>
+      <div class="stat"><div class="v" id="s-streak">0🔥</div><div class="l">Streak</div></div>
+      <div class="stat"><div class="v" id="s-logged">0</div><div class="l">Days logged</div></div>
+    </div>
+
+    <div class="card">
+      <h2>📊 What builds your score</h2>
+      <div id="s-breakdown"></div>
+      <p class="muted small" style="margin-top:8px">Presence with people is weighted highest — that's the whole point.</p>
+    </div>
+
+    <div class="card">
+      <h2>📈 Last 14 days</h2>
+      <div class="hist" id="s-hist"></div>
+      <div style="height:18px"></div>
+    </div>
+
+    <div class="card">
+      <h2>📸 Family moments</h2>
+      <p class="muted small">One sentence. One memory. It compounds.</p>
+      <textarea id="s-moment" rows="2" placeholder="e.g. We watched the sunset and I put my phone away…" style="margin-top:8px"></textarea>
+      <button class="btn secondary" style="margin-top:8px" onclick="saveMoment()">Save moment ✨</button>
+      <div id="s-moments" style="margin-top:8px"></div>
+    </div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section class="screen" id="scr-settings">
+    <header class="apph">
+      <div>
+        <div class="eyebrow">Preferences</div>
+        <h1>Settings</h1>
+      </div>
+    </header>
+
+    <div class="card">
+      <h2>👤 You</h2>
+      <label>Your name</label><input id="set-name">
+      <label>City</label><input id="set-city">
+      <label>Currency</label>
+      <select id="set-cur">
+        <option value="AED">🇦🇪 UAE Dirham (AED)</option><option value="USD">🇺🇸 US Dollar ($)</option>
+        <option value="EUR">🇪🇺 Euro (€)</option><option value="GBP">🇬🇧 British Pound (£)</option>
+        <option value="SAR">🇸🇦 Saudi Riyal (SAR)</option><option value="QAR">🇶🇦 Qatari Riyal (QAR)</option>
+        <option value="KWD">🇰🇼 Kuwaiti Dinar (KWD)</option><option value="INR">🇮🇳 Indian Rupee (₹)</option>
+        <option value="CAD">🇨🇦 Canadian Dollar (C$)</option>
+      </select>
+      <button class="btn secondary" style="margin-top:12px" onclick="saveSettings()">Save</button>
+    </div>
+
+    <div class="card">
+      <h2>🔔 Reminders</h2>
+      <label>Morning intention <span style="text-transform:none;font-weight:400">· before the inbox gets you</span></label>
+      <input type="time" id="set-morning">
+      <label>Work ends · be home fully</label>
+      <input type="time" id="set-evening">
+      <label>Expense log nudge</label>
+      <input type="time" id="set-expense">
+      <button class="btn" style="margin-top:12px" id="set-notifbtn" onclick="enableNotifs()">Enable notifications</button>
+      <p class="muted small" style="margin-top:8px">Reminders fire while HarmonAI is installed and open in the background. Server push arrives with HarmonAI Plus.</p>
+    </div>
+
+    <div class="card">
+      <div class="row between"><h2>✨ HarmonAI Plus</h2><span class="plus-badge">$5/MO</span></div>
+      <div class="feature"><span class="fi">🤖</span><div><b>AI-drafted messages</b> in your voice for every check-in</div></div>
+      <div class="feature"><span class="fi">📧</span><div><b>Weekly Presence Report</b> + expense summary to your email every Sunday</div></div>
+      <div class="feature"><span class="fi">🎂</span><div><b>Occasions engine</b> — birthdays, anniversaries, Eid, Diwali, Christmas</div></div>
+      <div class="feature"><span class="fi">☁️</span><div><b>Cloud sync</b> across all your devices</div></div>
+      <div class="feature"><span class="fi">👨‍👩‍👧</span><div><b>Partner pairing</b> — share presence scores with your spouse</div></div>
+      <button class="btn" style="margin-top:10px" onclick="joinWaitlist()">Join the Plus waitlist →</button>
+    </div>
+
+    <div class="card">
+      <h2>💾 Your data</h2>
+      <p class="muted small">Everything lives on this device. Export a backup any time — it's your life, your data.</p>
+      <div class="row" style="margin-top:10px">
+        <button class="btn secondary grow" onclick="exportData()">⬇️ Export backup</button>
+        <button class="btn ghost grow" onclick="document.getElementById('importfile').click()">⬆️ Import</button>
+        <input type="file" id="importfile" accept=".json" style="display:none" onchange="importData(event)">
+      </div>
+      <div class="divider"></div>
+      <button class="btn ghost" style="color:var(--bad);box-shadow:inset 0 0 0 1.5px #FECACA" onclick="resetAll()">Reset all data</button>
+    </div>
+
+    <p class="muted small" style="text-align:center;padding:6px 0 14px">HarmonAI v3.0 · Your presence is the greatest gift ❤️<br>Private by design — no tracking, no ads.</p>
+  </section>
+
+  <!-- nav -->
+  <nav>
+    <button class="tab" data-s="today" onclick="show('today')"><span class="ico">☀️</span>Today</button>
+    <button class="tab" data-s="people" onclick="show('people')"><span class="ico">👥</span>People</button>
+    <button class="tab" data-s="health" onclick="show('health')"><span class="ico">🌿</span>Health</button>
+    <button class="tab" data-s="money" onclick="show('money')"><span class="ico">💳</span>Money</button>
+    <button class="tab" data-s="score" onclick="show('score')"><span class="ico">📊</span>Score</button>
+    <button class="tab" data-s="settings" onclick="show('settings')"><span class="ico">⚙️</span>More</button>
+  </nav>
+
+  <!-- ============ MODALS ============ -->
+  <div class="overlay" id="ov-person">
+    <div class="sheet">
+      <h2><span id="pm-title">Add to inner circle</span><button class="x" onclick="closeOv('ov-person')">✕</button></h2>
+      <label>Name</label><input id="pm-name" placeholder="e.g. Mum">
+      <label>Relationship</label>
+      <select id="pm-rel">
+        <option value="spouse">❤️ Spouse / Partner</option><option value="child">👶 Child</option>
+        <option value="parent">👴 Parent</option><option value="sibling">🧑 Sibling</option>
+        <option value="friend">👤 Close Friend</option>
+      </select>
+      <label>Phone (with country code)</label><input id="pm-phone" type="tel" placeholder="+971 50 123 4567">
+      <label>Connect every X days</label><input id="pm-freq" type="number" value="7" min="1" max="90">
+      <label>Birthday (optional)</label><input id="pm-bday" type="date">
+      <button class="btn" style="margin-top:16px" onclick="savePerson()">Save →</button>
+      <button class="btn ghost" style="margin-top:8px;color:var(--bad);box-shadow:inset 0 0 0 1.5px #FECACA;display:none" id="pm-del" onclick="deletePerson()">Remove from circle</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="ov-budget">
+    <div class="sheet">
+      <h2>Budget setup<button class="x" onclick="closeOv('ov-budget')">✕</button></h2>
+      <label>Monthly budget (<span id="bm-cur">AED</span>)</label>
+      <input id="bm-amount" type="number" placeholder="e.g. 15000" inputmode="decimal">
+      <p class="muted small" style="margin-top:8px">💡 Set your total monthly limit. HarmonAI nudges you daily to log spending and tells you if you're on track — no spreadsheets, no judgment.</p>
+      <button class="btn" style="margin-top:14px" onclick="saveBudget()">Save budget →</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="ov-moment">
+    <div class="sheet">
+      <h2>📸 Family moment<button class="x" onclick="closeOv('ov-moment')">✕</button></h2>
+      <p class="muted small">One sentence. One memory. It compounds.</p>
+      <textarea id="mm-text" rows="3" placeholder="e.g. Rehan laughed so hard at dinner he couldn't breathe…" style="margin-top:10px"></textarea>
+      <button class="btn" style="margin-top:12px" onclick="saveMomentModal()">Save moment ✨</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="ov-msg">
+    <div class="sheet">
+      <h2>💬 Ready to send<button class="x" onclick="closeOv('ov-msg')">✕</button></h2>
+      <p class="muted small">Pick a message — it opens in WhatsApp, edit it there if you like.</p>
+      <div id="msg-options" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<!-- ============ ONBOARDING ============ -->
+<div id="onboard"><div class="ob-inner" id="ob-content"></div></div>
+
+<script src="app.js"></script>
+</body>
+</html>
